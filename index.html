@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HTML入門ガイド — はじめてのウェブの骨格</title>
+  <meta name="description" content="HTMLとは何か、基本構造、よく使う要素、セマンティクス、フォーム、アクセシビリティ、ベストプラクティスまでを1ページで紹介します。" />
+  <meta name="color-scheme" content="light dark" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #222;
+      --muted: #555;
+      --primary: #0b72ff;
+      --surface: #f6f7f9;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --accent: #00a37a;
+      --border: #e4e6eb;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0d12;
+        --text: #e6e6e6;
+        --muted: #b3b3b3;
+        --primary: #7fb3ff;
+        --surface: #12141b;
+        --code-bg: #0b1020;
+        --code-text: #dbeafe;
+        --accent: #35d3a6;
+        --border: #232733;
+      }
+    }
+    [data-theme="light"] {
+      --bg: #ffffff;
+      --text: #222;
+      --muted: #555;
+      --primary: #0b72ff;
+      --surface: #f6f7f9;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --accent: #00a37a;
+      --border: #e4e6eb;
+    }
+    [data-theme="dark"] {
+      --bg: #0b0d12;
+      --text: #e6e6e6;
+      --muted: #b3b3b3;
+      --primary: #7fb3ff;
+      --surface: #12141b;
+      --code-bg: #0b1020;
+      --code-text: #dbeafe;
+      --accent: #35d3a6;
+      --border: #232733;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font: 16px/1.6 system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans JP", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      accent-color: var(--accent);
+    }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+    .skip-link {
+      position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;
+    }
+    .skip-link:focus {
+      left: 16px; top: 16px; width: auto; height: auto; padding: 8px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px; padding: 14px 0;
+    }
+    .brand .logo {
+      width: 28px; height: 28px; border-radius: 6px; background: linear-gradient(135deg, var(--primary), var(--accent));
+    }
+    nav {
+      display: flex; gap: 12px; flex-wrap: wrap; padding: 0 0 14px 0;
+    }
+    nav a {
+      padding: 6px 10px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border);
+    }
+    .toolbar {
+      margin-left: auto; display: flex; gap: 8px; align-items: center;
+    }
+    .btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 10px; border-radius: 6px; cursor: pointer;
+    }
+    main { padding: 28px 0 60px; }
+    section { margin: 36px 0; }
+    h1 { font-size: 2rem; margin: 0 0 8px; }
+    h2 { font-size: 1.5rem; margin: 28px 0 8px; }
+    h3 { font-size: 1.15rem; margin: 22px 0 8px; color: var(--muted); }
+    p.lead { font-size: 1.05rem; color: var(--muted); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .grid {
+      display: grid; gap: 16px;
+    }
+    @media (min-width: 820px) {
+      .grid.cols-2 { grid-template-columns: 1fr 1fr; }
+      .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px;
+      border-radius: 10px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      position: relative;
+      margin: 12px 0 0 0;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.95em; }
+    .codebox { position: relative; }
+    .copy-btn {
+      position: absolute; top: 8px; right: 8px; z-index: 1;
+      font-size: 12px; padding: 6px 8px; border-radius: 6px;
+      background: rgba(255,255,255,0.08); color: var(--code-text); border: 1px solid rgba(255,255,255,0.15);
+      cursor: pointer;
+    }
+    ul, ol { padding-left: 1.2em; }
+    li + li { margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; border: 1px solid var(--border); background: var(--bg); }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    tbody tr:nth-child(odd) { background: var(--surface); }
+    figure { margin: 0; }
+    figcaption { font-size: 0.9rem; color: var(--muted); margin-top: 6px; }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 99px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; color: var(--muted);
+    }
+    footer {
+      padding: 28px 0; border-top: 1px solid var(--border); color: var(--muted); background: var(--bg);
+    }
+    .kicker { letter-spacing: .08em; text-transform: uppercase; font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">本文へスキップ</a>
+  <header role="banner">
+    <div class="container">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <div class="kicker">Web fundamentals</div>
+          <h1 style="margin:4px 0 0;">HTML入門ガイド</h1>
+        </div>
+        <div class="toolbar" style="margin-left:auto;">
+          <button id="theme-toggle" class="btn" aria-pressed="false" aria-label="テーマ切替">🌗 テーマ</button>
+        </div>
+      </div>
+      <nav aria-label="主要ナビゲーション" class="container">
+        <a href="#what">概要</a>
+        <a href="#structure">基本構造</a>
+        <a href="#tags">よく使う要素</a>
+        <a href="#semantics">セマンティクス</a>
+        <a href="#media">画像とメディア</a>
+        <a href="#lists-tables">リストと表</a>
+        <a href="#links-nav">リンクとナビ</a>
+        <a href="#forms">フォーム</a>
+        <a href="#a11y">アクセシビリティ</a>
+        <a href="#best">ベストプラクティス</a>
+        <a href="#practice">演習</a>
+        <a href="#resources">リソース</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <p class="lead">HTMLはウェブページの「骨格」。意味に沿った要素で文書を組み立て、CSSで装い、JavaScriptで振る舞いを与えます。このページは、最小限で実用的なHTMLの地図です。</p>
+
+    <section id="what">
+      <h2>HTMLとは</h2>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>役割</h3>
+          <ul>
+            <li><strong>構造:</strong> 見出し、段落、リストなど文書の骨組みを作る</li>
+            <li><strong>意味:</strong> <code>&lt;header&gt;</code> や <code>&lt;nav&gt;</code> などで意味づけする</li>
+            <li><strong>文脈共有:</strong> 検索エンジンや支援技術へ情報を正しく伝える</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>最小のページ</h3>
+          <figure class="codebox">
+            <button class="copy-btn" aria-label="コードをコピー">コピー</button>
+            <pre><code class="language-html">&lt;!doctype html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+  &lt;head&gt;
+    &lt;meta charset=&quot;utf-8&quot; /&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot; /&gt;
+    &lt;title&gt;はじめてのHTML&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;こんにちは、HTML!&lt;/h1&gt;
+    &lt;p&gt;これは最小構成のページです。&lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+            <figcaption>必須は doctype、html[lang]、head の文字コードと viewport、そして本文。</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="structure">
+      <h2>基本構造</h2>
+      <ul>
+        <li><strong>DOCTYPE:</strong> レンダリングモードの基準</li>
+        <li><strong>html[lang]:</strong> 文書言語。支援技術とSEOに重要</li>
+        <li><strong>head:</strong> メタデータ、タイトル、Open Graphなど</li>
+        <li><strong>body:</strong> 実際に表示される内容</li>
+      </ul>
+      <figure class="codebox">
+        <button class="copy-btn" aria-label="コードをコピー">コピー</button>
+        <pre><code class="language-html">&lt;!doctype html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+  &lt;head&gt;
+    &lt;meta charset=&quot;utf-8&quot; /&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot; /&gt;
+    &lt;title&gt;ページのタイトル&lt;/title&gt;
+    &lt;meta name=&quot;description&quot; content=&quot;ページの説明文&quot;&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;header&gt;ヘッダー&lt;/header&gt;
+    &lt;main&gt;主内容&lt;/main&gt;
+    &lt;footer&gt;フッター&lt;/footer&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </figure>
+    </section>
+
+    <section id="tags">
+      <h2>よく使う要素</h2>
+      <div class="grid cols-3">
+        <div class="card">
+          <h3>テキスト</h3>
+          <ul>
+            <li><strong>見出し:</strong> <code>&lt;h1&gt;…&lt;h6&gt;</code></li>
+            <li><strong>段落:</strong> <code>&lt;p&gt;</code></li>
+            <li><strong>強調:</strong> <code>&lt;strong&gt;</code>、<code>&lt;em&gt;</code></li>
+            <li><strong>引用:</strong> <code>&lt;blockquote&gt;</code>、<code>&lt;q&gt;</code></li>
+            <li><strong>コード:</strong> <code>&lt;code&gt;</code>、<code>&lt;pre&gt;</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>グルーピング</h3>
+          <ul>
+            <li><strong>div/section:</strong> 論理的まとまり</li>
+            <li><strong>article:</strong> 独立した記事単位</li>
+            <li><strong>figure/figcaption:</strong> 図とキャプション</li>
+            <li><strong>ul/ol/li:</strong> リスト</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>メディア/インタラクション</h3>
+          <ul>
+            <li><strong>img:</strong> 画像（必ず alt）</li>
+            <li><strong>a:</strong> リンク</li>
+            <li><strong>button:</strong> ボタン</li>
+            <li><strong>form/input/label:</strong> 入力フォーム</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="semantics">
+      <h2>セマンティクス</h2>
+      <p>意味に合う要素を選ぶと、読みやすさ・再利用性・アクセシビリティが高まります。</p>
+      <table aria-label="セマンティック要素の例">
+        <thead>
+          <tr><th>要素</th><th>用途</th><th>ポイント</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>&lt;header&gt;</code></td><td>ページやセクションの頭</td><td>ロゴや導入、ナビ</td></tr>
+          <tr><td><code>&lt;nav&gt;</code></td><td>主要なリンク群</td><td>ページ内/外の移動</td></tr>
+          <tr><td><code>&lt;main&gt;</code></td><td>そのページの主内容</td><td>1ページに1つ</td></tr>
+          <tr><td><code>&lt;section&gt;</code></td><td>主題ごとの区切り</td><td>見出しとセットで</td></tr>
+          <tr><td><code>&lt;article&gt;</code></td><td>独立して成り立つ内容</td><td>ブログ記事など</td></tr>
+          <tr><td><code>&lt;aside&gt;</code></td><td>補足内容</td><td>広告、サイドノート</td></tr>
+          <tr><td><code>&lt;footer&gt;</code></td><td>締めや補記</td><td>著作権、連絡先</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="media">
+      <h2>画像とメディア</h2>
+      <div class="grid cols-2">
+        <div>
+          <h3>画像の基本</h3>
+          <figure class="codebox">
+            <button class="copy-btn" aria-label="コードをコピー">コピー</button>
+            <pre><code class="language-html">&lt;img src=&quot;photo.jpg&quot; alt=&quot;桜島を望む夕景の港&quot; width=&quot;800&quot; height=&quot;533&quot;&gt;</code></pre>
+            <figcaption>altは画像の意味を言語で伝える。装飾的な場合は <code>alt=&quot;&quot;</code>。</figcaption>
+          </figure>
+        </div>
+        <div>
+          <h3>動画/音声</h3>
+          <figure class="codebox">
+            <button class="copy-btn" aria-label="コードをコピー">コピー</button>
+            <pre><code class="language-html">&lt;video controls width=&quot;640&quot;&gt;
+  &lt;source src=&quot;intro.mp4&quot; type=&quot;video/mp4&quot;&gt;
+  お使いのブラウザは video 要素に対応していません。
+&lt;/video&gt;
+
+&lt;audio controls&gt;
+  &lt;source src=&quot;chime.ogg&quot; type=&quot;audio/ogg&quot;&gt;
+  &lt;source src=&quot;chime.mp3&quot; type=&quot;audio/mpeg&quot;&gt;
+&lt;/audio&gt;</code></pre>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="lists-tables">
+      <h2>リストと表</h2>
+      <div class="grid cols-2">
+        <div>
+          <h3>リスト</h3>
+          <figure class="codebox">
+            <button class="copy-btn" aria-label="コードをコピー">コピー</button>
+            <pre><code class="language-html">&lt;ul&gt;
+  &lt;li&gt;やりたいことを定義&lt;/li&gt;
+  &lt;li&gt;構造を設計&lt;/li&gt;
+  &lt;li&gt;意味に合う要素を選ぶ&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+          </figure>
+        </div>
+        <div>
+          <h3>表</h3>
+          <figure class="codebox">
+            <button class="copy-btn" aria-label="コードをコピー">コピー</button>
+            <pre><code class="language-html">&lt;table&gt;
+  &lt;caption&gt;学習プラン&lt;/caption&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;&lt;th&gt;週&lt;/th&gt;&lt;th&gt;テーマ&lt;/th&gt;&lt;th&gt;目標&lt;/th&gt;&lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;基本構造&lt;/td&gt;&lt;td&gt;最小ページ構築&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;セマンティクス&lt;/td&gt;&lt;td&gt;意味に合う要素選択&lt;/td&gt;&lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;</code></pre>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="links-nav">
+      <h2>リンクとナビゲーション</h2>
+      <div class="grid cols-2">
+        <div>
+          <h3>基本のリンク</h3>
+          <figure class="codebox">
+            <button class="copy-btn" aria-label="コードをコピー">コピー</button>
+            <pre><code class="language-html">&lt;a href=&quot;https://example.com&quot;&gt;外部サイトへ&lt;/a&gt;
+&lt;a href=&quot;/about.html&quot;&gt;内部ページへ&lt;/a&gt;
+&lt;a href=&quot;#top&quot;&gt;ページ内の見出しへ&lt;/a&gt;</code></pre>
+          </figure>
+        </div>
+        <div>
+          <h3>ナビゲーション</h3>
+          <figure class="codebox">
+            <button class="copy-btn" aria-label="コードをコピー">コピー</button>
+            <pre><code class="language-html">&lt;nav aria-label=&quot;主要ナビゲーション&quot;&gt;
+  &lt;ul&gt;
+    &lt;li&gt;&lt;a href=&quot;/&quot;&gt;ホーム&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a href=&quot;/docs&quot;&gt;ドキュメント&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a href=&quot;/contact&quot;&gt;お問い合わせ&lt;/a&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/nav&gt;</code></pre>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="forms">
+      <h2>フォーム</h2>
+      <p>フォームは <code>&lt;label&gt;</code> と入力要素を結びつけ、支援技術でも意味が通るようにします。</p>
+      <div class="grid cols-2">
+        <div>
+          <h3>例: お問い合わせ</h3>
+          <figure class="codebox">
+            <button class="copy-btn" aria-label="コードをコピー">コピー</button>
+            <pre><code class="language-html">&lt;form action=&quot;/submit&quot; method=&quot;post&quot;&gt;
+  &lt;div&gt;
+    &lt;label for=&quot;name&quot;&gt;お名前&lt;/label&gt;
+    &lt;input id=&quot;name&quot; name=&quot;name&quot; type=&quot;text&quot; required&gt;
+  &lt;/div&gt;
+  &lt;div&gt;
+    &lt;label for=&quot;email&quot;&gt;メール&lt;/label&gt;
+    &lt;input id=&quot;email&quot; name=&quot;email&quot; type=&quot;email&quot; required&gt;
+  &lt;/div&gt;
+  &lt;div&gt;
+    &lt;label for=&quot;msg&quot;&gt;メッセージ&lt;/label&gt;
+    &lt;textarea id=&quot;msg&quot; name=&quot;message&quot; rows=&quot;4&quot;&gt;&lt;/textarea&gt;
+  &lt;/div&gt;
+  &lt;button type=&quot;submit&quot;&gt;送信&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+          </figure>
+        </div>
+        <div>
+          <h3>入力タイプと検証</h3>
+          <ul>
+            <li><strong>type:</strong> <code>email</code>、<code>url</code>、<code>number</code>、<code>date</code> など適切に選ぶ</li>
+            <li><strong>必須:</strong> <code>required</code>、<code>minlength</code>、<code>pattern</code> で制約</li>
+            <li><strong>アクセシビリティ:</strong> <code>label</code> と <code>for</code> を対応させる</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="a11y">
+      <h2>アクセシビリティの基本</h2>
+      <ul>
+        <li><strong>代替テキスト:</strong> 画像には適切な <code>alt</code></li>
+        <li><strong>見出しの階層:</strong> <code>h1</code> は1つ、意味順に</li>
+        <li><strong>操作可能:</strong> キーボードで操作できる構造</li>
+        <li><strong>コントラスト:</strong> 読みやすい色の組合せ</li>
+        <li><strong>ランドマーク:</strong> <code>header</code>、<code>nav</code>、<code>main</code>、<code>footer</code> で領域を示す</li>
+      </ul>
+    </section>
+
+    <section id="best">
+      <h2>ベストプラクティクス</h2>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>書き方</h3>
+          <ul>
+            <li><strong>インデント:</strong> ネストごとに2–4スペース</li>
+            <li><strong>属性引用符:</strong> ダブルクォートで統一</li>
+            <li><strong>意味優先:</strong> クラス名やdiv乱用を避ける</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>品質</h3>
+          <ul>
+            <li><strong>検証:</strong> バリデータで構文チェック</li>
+            <li><strong>パフォーマンス:</strong> 画像の最適化・遅延読み込み</li>
+            <li><strong>国際化:</strong> <code>lang</code> と文字コードの明示</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="practice">
+      <h2>演習: 自分のミニサイトを作る</h2>
+      <ol>
+        <li><strong>目的設定:</strong> HTMLを紹介する1ページを構想する（対象は誰か、何を伝えるか）</li>
+        <li><strong>構成案:</strong> 見出し階層とセクションを紙に書き出す</li>
+        <li><strong>実装:</strong> このテンプレートを複製し、内容を自分の言葉で置き換える</li>
+        <li><strong>検証:</strong> 画像にalt、フォームにlabel、リンク文言は具体的に</li>
+        <li><strong>磨き:</strong> 余計な装飾を削り、読みやすさを最優先</li>
+      </ol>
+      <p class="pill">ヒント: 学ぶほど、要素は少なく、意味は深く。</p>
+    </section>
+
+    <section id="resources">
+      <h2>リソース</h2>
+      <ul>
+        <li><strong>仕様とガイド:</strong> <a href="https://developer.mozilla.org/ja/docs/Web/HTML" target="_blank" rel="noopener">MDN Web Docs: HTML</a></li>
+        <li><strong>構文チェック:</strong> <a href="https://validator.w3.org/" target="_blank" rel="noopener">W3C Markup Validator</a></li>
+        <li><strong>色コントラスト:</strong> <a href="https://webaim.org/resources/contrastchecker/" target="_blank" rel="noopener">Contrast Checker</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer role="contentinfo">
+    <div class="container">
+      <p>© 2025 HTML入門ガイド — 学びはいつだってシンプルから始まる。</p>
+    </div>
+  </footer>
+
+  <script>
+    // Theme toggle
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const key = 'pref-theme';
+      const saved = localStorage.getItem(key);
+      if (saved === 'light' || saved === 'dark') {
+        root.setAttribute('data-theme', saved);
+        btn.setAttribute('aria-pressed', saved === 'dark');
+      }
+      btn.addEventListener('click', () => {
+        const current = root.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem(key, next);
+        btn.setAttribute('aria-pressed', next === 'dark');
+      });
+    })();
+
+    // Copy buttons for code blocks
+    document.querySelectorAll('.codebox').forEach(box => {
+      const btn = box.querySelector('.copy-btn');
+      const code = box.querySelector('pre code');
+      if (!btn || !code) return;
+      btn.addEventListener('click', async () => {
+        try {
+          const text = code.textContent;
+          await navigator.clipboard.writeText(text);
+          const old = btn.textContent;
+          btn.textContent = 'コピーしました';
+          setTimeout(() => btn.textContent = old, 1200);
+        } catch (e) {
+          // fallback: select
+          const range = document.createRange();
+          range.selectNodeContents(code);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
